@@ -81,12 +81,12 @@ void audio_mic_data_feed_cm55(int16_t *audio_data)
 {
 
 #ifdef USE_AUDIO_ENHANCEMENT
-    cy_rslt_t result = CY_RSLT_SUCCESS;    
+    int result = 0;
 /* If Audio Enhancement is enabled, VA inferencing and Voice ID happens after AFE via AFE output callback */
     result=ae_feed(audio_data, NULL);
-    if(CY_RSLT_SUCCESS != result)
+    if(0 != result)
     {
-        app_log_print("Failed to feed audio frame to AFE - results %x \r\n ",result);
+        app_log_print("Failed to feed audio frame to AFE - results %d \r\n ",result);
     }
 #else
 /* No Audio Enhancement, hence do VA inferencing directly */
@@ -94,7 +94,7 @@ void audio_mic_data_feed_cm55(int16_t *audio_data)
     {
         xQueueSend(va_queue_handle, (void*)audio_data, 0);
     }
-#ifdef ENABLE_VOICE_ID 
+#ifdef ENABLE_VOICE_ID
     if (vid_queue_handle !=NULL)
     {
         xQueueSend(vid_queue_handle, (void*)audio_data, 0);

@@ -328,7 +328,7 @@ static void print_voice_assistant_status(cy_rslt_t result, va_event_t event, va_
             breathing_counter = LED_PWM_MIN_BRIGHTNESS;
         }
 
-        led_pwm_set_brightness(LED_PWM_BLUE_LED, abs(((int) (breathing_counter - LED_PWM_MAX_BRIGHTNESS))));
+        led_pwm_set_brightness(LED_PWM_BLUE_LED, abs((int)breathing_counter - (int)LED_PWM_MAX_BRIGHTNESS));
     }
 }
 

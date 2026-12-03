@@ -92,7 +92,7 @@ void license_limitation_exit()
 *
 * Parameters:
 *  output_buffer - Buffers from AE processing.
-* 
+*
 * Return:
 *  None
 *
@@ -100,16 +100,16 @@ void license_limitation_exit()
 
 void audio_enhancement_process_output(ae_buffer_info_t *output_buffer)
 {
-    
+
 #if defined(ENABLE_VOICE_ID) || defined(CY_AFE_ENABLE_TUNING_FEATURE)
     BaseType_t ret = pdTRUE;
 #endif /* ENABLE_VOICE_ID || CY_AFE_ENABLE_TUNING_FEATURE */
     int16_t * infer_buffer=output_buffer->output_buf;
-    
+
     /* Use the output data from the audio enhancement with the voice-assistant */
     voice_assistant_infer(infer_buffer);
-    
-#ifdef ENABLE_VOICE_ID    
+
+#ifdef ENABLE_VOICE_ID
     if (vid_queue_handle !=NULL)
     {
         ret = xQueueSend(vid_queue_handle, (void*)infer_buffer, 0);
@@ -120,7 +120,7 @@ void audio_enhancement_process_output(ae_buffer_info_t *output_buffer)
     }
 #endif /* ENABLE_VOICE_ID */
 
-#ifdef CY_AFE_ENABLE_TUNING_FEATURE  
+#ifdef CY_AFE_ENABLE_TUNING_FEATURE
     if (ae_usb_queue_handle !=NULL)
     {
         ret = xQueueSend(ae_usb_queue_handle, (void*)output_buffer, 0);
@@ -128,8 +128,8 @@ void audio_enhancement_process_output(ae_buffer_info_t *output_buffer)
     if (pdTRUE != ret)
     {
         //app_log_print(">>> Send failed to AE USB task - Queue full \r\n");
-    }  
-#endif /* CY_AFE_ENABLE_TUNING_FEATURE */ 
+    }
+#endif /* CY_AFE_ENABLE_TUNING_FEATURE */
 
 }
 
@@ -138,11 +138,11 @@ void audio_enhancement_process_output(ae_buffer_info_t *output_buffer)
 * Function Name: ae_init
 ********************************************************************************
 * Summary:
-* Initialize DEEPCRAFT(TM) Audio Enhancement 
+* Initialize DEEPCRAFT(TM) Audio Enhancement
 *
 * Parameters:
 *  channels - number of input channels
-* 
+*
 * Return:
 *  Result of AE initialization.
 *
@@ -152,12 +152,12 @@ int ae_init(int channels)
 {
 
     ae_rslt_t result = AE_RSLT_SUCCESS;
-#ifdef CY_AFE_ENABLE_TUNING_FEATURE    
+#ifdef CY_AFE_ENABLE_TUNING_FEATURE
     BaseType_t rtos_task_status;
 #endif /* CY_AFE_ENABLE_TUNING_FEATURE */
     result = audio_enhancement_init(channels);
-    
-    if (result != AE_RSLT_SUCCESS) 
+
+    if (result != AE_RSLT_SUCCESS)
     {
         app_log_print("DEEPCRAFT Audio Enhancement initialization failed \r\n");
     }
@@ -170,7 +170,7 @@ int ae_init(int channels)
     /* Enable USB interface*/
     usb_audio_interface_init();
     usb_send_out_dbg_init_channels();
-    
+
     ae_usb_queue_handle = xQueueCreate(AE_USB_QUEUE_ELEMENTS, AE_USB_QUEUE_SIZE);
     if (ae_usb_queue_handle == NULL)
     {
@@ -187,7 +187,7 @@ int ae_init(int channels)
         app_log_print("AE USB streamer task create failed \r\n");
         CY_ASSERT(0);
     }
-#endif /* CY_AFE_ENABLE_TUNING_FEATURE */     
+#endif /* CY_AFE_ENABLE_TUNING_FEATURE */
     return result;
 }
 
@@ -201,10 +201,10 @@ int ae_init(int channels)
 
 int ae_feed(void* audio_input, void* aec_buffer)
 {
-    cy_rslt_t result = CY_RSLT_SUCCESS;
+    ae_rslt_t result = AE_RSLT_SUCCESS;
 
     result = audio_enhancement_feed_input((int16_t*)audio_input, (int16_t*)aec_buffer);
-    
+
     if (AE_RSLT_LICENSE_ERROR == result)
     {
         app_log_print("CPU Halt: Audio Enhancement Restricted License Timeout - Reset the board \r\n");
@@ -239,7 +239,7 @@ void ae_usb_task(void *arg)
 
     char ae_usb_data[AE_USB_QUEUE_SIZE] = {0};
     ae_buffer_info_t *ae_usb_data_ptr= NULL;
-     
+
     while(1)
     {
         memset(ae_usb_data, 0, AE_USB_QUEUE_SIZE);
@@ -247,9 +247,9 @@ void ae_usb_task(void *arg)
         {
 
             ae_usb_data_ptr = (ae_buffer_info_t*)ae_usb_data;
-    
+
             usb_send_out_dbg_put(USB_CHANNEL_1,(int16_t *)ae_usb_data_ptr->dbg_output1);
-            usb_send_out_dbg_put(USB_CHANNEL_2,(int16_t *)ae_usb_data_ptr->dbg_output2);      
+            usb_send_out_dbg_put(USB_CHANNEL_2,(int16_t *)ae_usb_data_ptr->dbg_output2);
             usb_send_out_dbg_put(USB_CHANNEL_3,(int16_t *)ae_usb_data_ptr->dbg_output3);
             usb_send_out_dbg_put(USB_CHANNEL_4,(int16_t *)ae_usb_data_ptr->dbg_output4);
 
